@@ -2,4 +2,4 @@
 #!desc=每日自动获取湖南油价并通知
 
 [Script]
-cron "11 13 * * *" script-path=https://raw.githubusercontent.com/BWXJ/loon-scripts/main/youjia.js, argument=湖南, timeout=20, tag=湖南油价
+cron "15 13 * * *" script-path=https://raw.githubusercontent.com/BWXJ/loon-scripts/main/youjia.js, argument=湖南, timeout=20, tag=湖南油价
