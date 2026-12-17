@@ -80,7 +80,7 @@ function handleResponse(data) {
 
   let prov = provname;
   let time = "";
-  let p92, p95, p98, p0;
+  let p92, p95, p98, ap98, p0;
 
   // 1. 解析你的自建接口格式
   if (obj && obj.code === 200 && obj.data && obj.data.data1) {
@@ -90,7 +90,8 @@ function handleResponse(data) {
     p92 = d["92"];
     p95 = d["95"];
     p98 = d["98"];
-    p0 = d["0h"]; // 0号柴油
+    ap98 = d["ap98"]; // 爱跑98
+    p0 = d["0h"];     // 0号柴油
   } else {
     // 2. 兼容原有 result / data 格式
     const res = obj.result || obj.data;
@@ -105,16 +106,17 @@ function handleResponse(data) {
   }
 
   // 只要拿到任意一个油价就算成功
-  if (p92 != null || p95 != null || p98 != null || p0 != null) {
-    var p0Text = "⛽️0号柴油: " + (p0 != null ? "¥" + p0 : "暂无");
+  if (p92 != null || p95 != null || p98 != null || ap98 != null || p0 != null) {
     var p92Text = "⛽️92号汽油: " + (p92 != null ? "¥" + p92 : "暂无") + "\n";
     var p95Text = "⛽️95号汽油: " + (p95 != null ? "¥" + p95 : "暂无") + "\n";
     var p98Text = "⛽️98号汽油: " + (p98 != null ? "¥" + p98 : "暂无") + "\n";
+    var ap98Text = "⛽️爱跑98: " + (ap98 != null ? "¥" + ap98 : "暂无") + "\n";
+    var p0Text = "⛽️0号柴油: " + (p0 != null ? "¥" + p0 : "暂无");
 
     if (typeof $notification !== "undefined") {
-      $notification.post(prov + "油价提醒", time, p92Text + p95Text + p98Text + p0Text);
+      $notification.post(prov + "油价提醒", time, p92Text + p95Text + p98Text + ap98Text + p0Text);
     } else if (typeof $notify !== "undefined") {
-      $notify(prov + "油价提醒", time, p92Text + p95Text + p98Text + p0Text);
+      $notify(prov + "油价提醒", time, p92Text + p95Text + p98Text + ap98Text + p0Text);
     }
 
     if (typeof $done === "function") $done();
