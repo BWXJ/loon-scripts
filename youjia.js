@@ -1,11 +1,16 @@
-// 湖南油价提醒（主接口 + 4个备用接口）
-let provname = "湖南";
+let provname;
 if (typeof $argument !== "undefined" && $argument) {
   provname = $argument;
+} else {
+  // Quantumult X 用户请复制到本地脚本并修改省份名（不能含“省”字）
+  // 小火箭、Loon 用户请看模块插件注释，Surge 请用面板
+  provname = "湖南";
 }
 
+// 默认湖南油价
 const encodedprovname = encodeURIComponent(provname);
 
+// 接口基础地址（主 + 备用镜像）
 const baseUrls = [
   "http://49.234.56.78/api/jinrong/youjia.php",
   "http://101.35.2.25/api/jinrong/youjia.php",
@@ -24,13 +29,13 @@ if (typeof $httpClient !== "undefined" || typeof $task !== "undefined") {
   testNextUrl();
 } else {
   console.log("Unsupported execution environment!");
-  $done();
+  if (typeof $done === "function") $done();
 }
 
 function testNextUrl() {
   if (currentIndex >= apiUrls.length) {
     console.log("All URLs failed");
-    $done();
+    if (typeof $done === "function") $done();
     return;
   }
 
@@ -71,27 +76,48 @@ function handleResponse(data) {
     testNextUrl();
     return;
   }
-
   console.log(obj);
 
-  // 兼容不同返回结构：result / data / 根对象
-  const res = obj.result || obj.data || obj;
+  let prov = provname;
+  let time = "";
+  let p92, p95, p98, p0;
 
-  if (res && (res.p92 || res.p95 || res.p98 || res.p0)) {
-    const prov = res.prov || provname;
-    const p0 = "⛽️0号柴油: ¥" + (res.p0 != null ? res.p0 : "--");
-    const p92 = "⛽️92号汽油: ¥" + (res.p92 != null ? res.p92 : "--") + "\n";
-    const p95 = "⛽️95号汽油: ¥" + (res.p95 != null ? res.p95 : "--") + "\n";
-    const p98 = "⛽️98号汽油: ¥" + (res.p98 != null ? res.p98 : "--") + "\n";
-    const time = res.time || "";
+  // 1. 解析你的自建接口格式
+  if (obj && obj.code === 200 && obj.data && obj.data.data1) {
+    const d = obj.data.data1;
+    prov = obj.sheng || provname;
+    time = obj.date || "";
+    p92 = d["92"];
+    p95 = d["95"];
+    p98 = d["98"];
+    p0 = d["0h"]; // 0号柴油
+  } else {
+    // 2. 兼容原有 result / data 格式
+    const res = obj.result || obj.data;
+    if (res && (res.p92 || res.p95 || res.p98 || res.p0)) {
+      prov = res.prov || provname;
+      time = res.time || "";
+      p92 = res.p92;
+      p95 = res.p95;
+      p98 = res.p98;
+      p0 = res.p0;
+    }
+  }
+
+  // 只要拿到任意一个油价就算成功
+  if (p92 != null || p95 != null || p98 != null || p0 != null) {
+    var p0Text = "⛽️0号柴油: " + (p0 != null ? "¥" + p0 : "暂无");
+    var p92Text = "⛽️92号汽油: " + (p92 != null ? "¥" + p92 : "暂无") + "\n";
+    var p95Text = "⛽️95号汽油: " + (p95 != null ? "¥" + p95 : "暂无") + "\n";
+    var p98Text = "⛽️98号汽油: " + (p98 != null ? "¥" + p98 : "暂无") + "\n";
 
     if (typeof $notification !== "undefined") {
-      $notification.post(prov + "油价提醒", time, p92 + p95 + p98 + p0);
+      $notification.post(prov + "油价提醒", time, p92Text + p95Text + p98Text + p0Text);
     } else if (typeof $notify !== "undefined") {
-      $notify(prov + "油价提醒", time, p92 + p95 + p98 + p0);
+      $notify(prov + "油价提醒", time, p92Text + p95Text + p98Text + p0Text);
     }
 
-    $done();
+    if (typeof $done === "function") $done();
   } else {
     console.log(`请求失败，错误信息：${obj.msg || JSON.stringify(obj)}`);
     currentIndex++;
