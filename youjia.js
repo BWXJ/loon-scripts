@@ -111,7 +111,7 @@ function handleResponse(data) {
     var p95Text = "⛽️95号汽油: " + (p95 != null ? "¥" + p95 : "暂无") + "\n";
     var p98Text = "⛽️98号汽油: " + (p98 != null ? "¥" + p98 : "暂无") + "\n";
     var ap98Text = "⛽️爱跑98汽油: " + (ap98 != null ? "¥" + ap98 : "暂无") + "\n";
-    var p0Text = "⛽️0号柴油: " + (p0 != null ? "¥" + p0 : "暂无");
+    //var p0Text = "⛽️0号柴油: " + (p0 != null ? "¥" + p0 : "暂无");
 
     if (typeof $notification !== "undefined") {
       $notification.post(prov + "油价提醒", time, p92Text + p95Text + p98Text + ap98Text + p0Text);
